@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Геометрия 7–11 классы | По учебникам Атанасяна и др.</title>
+<style>
+  :root {
+    --accent: #3888b8;
+    --accent-bright: #5fb8eb;
+    --accent-secondary: #c93b2b;
+    --accent-gold: #e6c67c;
+    --accent-glow: rgba(95, 184, 235, 0.32);
+    --bg: #070b10;
+    --surface: rgba(15, 24, 34, 0.78);
+    --surface-hover: rgba(22, 35, 49, 0.92);
+    --border: rgba(95, 184, 235, 0.28);
+    --text: #f0f5f9;
+    --text-muted: #93abc2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(45deg, rgba(56, 136, 184, 0.04) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(56, 136, 184, 0.04) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(56, 136, 184, 0.04) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(56, 136, 184, 0.04) 75%);
+    background-size: 48px 48px;
+    background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .spotlight {
+    position: fixed;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+  }
+
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-bright), var(--accent-gold), var(--accent-secondary));
+    box-shadow: 0 0 12px var(--accent-bright);
+    width: 0%;
+    z-index: 100;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 36px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .kicker {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    background: rgba(56, 136, 184, 0.16);
+    border: 1px solid var(--border);
+    box-shadow: 0 0 18px rgba(56, 136, 184, 0.22);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 20%, var(--accent-bright) 60%, var(--accent-gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 35px rgba(95, 184, 235, 0.25);
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-top: 8px;
+  }
+
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .sec-btn {
+    background: var(--surface);
+    border: 1px solid rgba(95, 184, 235, 0.14);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+    text-align: center;
+  }
+
+  .sec-btn:hover {
+    border-color: var(--accent-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(56, 136, 184, 0.25);
+  }
+
+  .sec-btn.active {
+    background: linear-gradient(135deg, rgba(56, 136, 184, 0.35), rgba(201, 59, 43, 0.18));
+    border-color: var(--accent-bright);
+    color: #fff;
+    box-shadow: 0 0 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    margin-bottom: 26px;
+  }
+
+  .grade-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .grade-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(95, 184, 235, 0.16);
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .grade-btn:hover {
+    color: #fff;
+    border-color: var(--accent-bright);
+  }
+
+  .grade-btn.active {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    color: #061018;
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 340px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(95, 184, 235, 0.22);
+    background: rgba(8, 14, 22, 0.8);
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  .banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(56, 136, 184, 0.22), rgba(14, 22, 32, 0.88));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 136, 184, 0.14);
+  }
+
+  .banner-diamond {
+    position: absolute;
+    right: -25px;
+    top: -25px;
+    width: 150px;
+    height: 150px;
+    border: 2px solid rgba(201, 59, 43, 0.35);
+    background: rgba(56, 136, 184, 0.08);
+    transform: rotate(45deg);
+    animation: pulseDiamond 16s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulseDiamond {
+    0% { transform: rotate(45deg) scale(1); }
+    50% { transform: rotate(225deg) scale(1.06); }
+    100% { transform: rotate(405deg) scale(1); }
+  }
+
+  .banner h2 {
+    font-size: 1.55rem;
+    color: #fff;
+  }
+
+  .banner p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  .counter-pill {
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(56, 136, 184, 0.2);
+    border: 1px solid var(--accent-bright);
+    color: var(--accent-gold);
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 0 15px rgba(95, 184, 235, 0.2);
+  }
+
+  .timeline {
+    position: relative;
+    padding: 10px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent, var(--accent), var(--accent-bright), var(--accent-secondary), transparent);
+    box-shadow: 0 0 16px var(--accent-bright);
+  }
+
+  .card-row {
+    position: relative;
+    display: flex;
+    width: 100%;
+    margin-bottom: 26px;
+  }
+
+  .card-row:nth-child(odd) {
+    justify-content: flex-start;
+    padding-right: calc(50% + 28px);
+  }
+
+  .card-row:nth-child(even) {
+    justify-content: flex-end;
+    padding-left: calc(50% + 28px);
+  }
+
+  .node-dot {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 15px;
+    height: 15px;
+    background: var(--bg);
+    border: 3px solid var(--accent-bright);
+    box-shadow: 0 0 14px var(--accent-bright);
+    transform: translateX(-50%) rotate(45deg);
+    z-index: 3;
+    transition: transform 0.25s, background 0.25s, border-color 0.25s;
+  }
+
+  .card-row:hover .node-dot {
+    transform: translateX(-50%) rotate(45deg) scale(1.25);
+    background: var(--accent-secondary);
+    border-color: var(--accent-gold);
+  }
+
+  .topic-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid rgba(95, 184, 235, 0.14);
+    border-top: 1px solid rgba(95, 184, 235, 0.42);
+    border-radius: 18px;
+    padding: 18px 20px;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transform-style: preserve-3d;
+  }
+
+  .topic-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent-bright);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(95, 184, 235, 0.24);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .badges-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #061018;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    box-shadow: 0 0 12px rgba(95, 184, 235, 0.35);
+  }
+
+  .chapter-tag {
+    font-size: 0.75rem;
+    color: var(--accent-gold);
+    background: rgba(230, 198, 124, 0.1);
+    border: 1px solid rgba(230, 198, 124, 0.25);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .chevron {
+    color: var(--accent-bright);
+    font-size: 0.9rem;
+    transition: transform 0.3s ease;
+  }
+
+  .topic-card.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  .topic-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .formula-preview {
+    margin-top: 8px;
+    font-family: 'Cambria Math', 'Consolas', monospace;
+    font-size: 0.94rem;
+    color: var(--accent-bright);
+    background: rgba(56, 136, 184, 0.12);
+    border-left: 3px solid var(--accent-secondary);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+
+  .topic-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, margin-top 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    color: #d6e2ee;
+    font-size: 0.92rem;
+  }
+
+  .topic-card.open .topic-details {
+    max-height: 520px;
+    margin-top: 12px;
+    opacity: 1;
+    padding-top: 12px;
+    border-top: 1px solid rgba(95, 184, 235, 0.15);
+  }
+
+  .proof-box {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(8, 15, 24, 0.65);
+    border-left: 3px solid var(--accent-gold);
+    font-size: 0.88rem;
+    color: #f3e5c0;
+  }
+
+  .proof-box strong {
+    color: var(--accent-gold);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-radius: 18px;
+    border: 1px dashed var(--border);
+  }
+
+  @media (max-width: 780px) {
+    .timeline::before {
+      left: 18px;
+    }
+    .card-row:nth-child(odd),
+    .card-row:nth-child(even) {
+      justify-content: flex-start;
+      padding-left: 46px;
+      padding-right: 0;
+    }
+    .node-dot {
+      left: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="spotlight" id="spotlight"></div>
+
+<div class="container">
+  <header>
+    <div class="kicker">УМК Л.С. Атанасян, В.Ф. Бутузов, С.Б. Кадомцев, Э.Г. Позняк, И.И. Юдина</div>
+    <h1>Геометрия: 7–11 классы</h1>
+    <p class="subtitle">Полный курс планиметрии и стереометрии: аксиомы, формулировки теорем, схемы доказательств и ключевые формулы</p>
+  </header>
+
+  <div class="sections-grid" id="sectionsGrid"></div>
+
+  <div class="controls">
+    <div class="grade-filters" id="gradeFilters">
+      <button class="grade-btn active" data-grade="all">Все классы</button>
+      <button class="grade-btn" data-grade="7">7 класс</button>
+      <button class="grade-btn" data-grade="8">8 класс</button>
+      <button class="grade-btn" data-grade="9">9 класс</button>
+      <button class="grade-btn" data-grade="10">10 класс</button>
+      <button class="grade-btn" data-grade="11">11 класс</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по теореме, фигуре или формуле...">
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-diamond"></div>
+    <div>
+      <h2 id="bannerTitle">Начальные сведения и треугольники</h2>
+      <p id="bannerDesc">Главы I–IV (7 класс): углы, параллельные прямые, признаки равенства и соотношения в треугольнике</p>
+    </div>
+    <div class="counter-pill" id="counterPill">Тем: 0</div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<script>
+const geometryData = [
+  {
+    id: 'triangles7',
+    name: 'Начала и треугольники',
+    desc: 'Главы I–IV (7 класс): смежные и вертикальные углы, признаки равенства треугольников, параллельные прямые',
+    topics: [
+      {
+        grade: 7, chapter: 'Глава I',
+        title: 'Смежные и вертикальные углы',
+        formula: '∠1 + ∠2 = 180° (смежные) ;  ∠1 = ∠3 (вертикальные)',
+        desc: 'Сумма смежных углов равна 180°. Вертикальные углы равны между собой.',
+        proof: 'Доказательство: два смежных угла образуют развёрнутый угол (180°). Для вертикальных углов ∠1 и ∠3 угол ∠2 является смежным с каждым из них, значит ∠1 = 180° − ∠2 = ∠3.'
+      },
+      {
+        grade: 7, chapter: 'Глава II',
+        title: 'Первый и второй признаки равенства треугольников',
+        formula: '1) По 2 сторонам и углу между ними ;  2) По стороне и 2 прилежащим углам',
+        desc: 'Если две стороны и угол между ними (или сторона и два прилежащих угла) одного треугольника равны соответствующим элементам другого, то треугольники равны.',
+        proof: 'Доказательство (метод наложения): накладываем равные стороны друг на друга; из равенства углов следует совпадение лучей, а из равенства вторых сторон (или вторых углов) — совпадение третьей вершины.'
+      },
+      {
+        grade: 7, chapter: 'Глава II',
+        title: 'Свойства равнобедренного треугольника',
+        formula: 'AB = BC ⇒ ∠A = ∠C ;  биссектриса = медиана = высота',
+        desc: 'В равнобедренном треугольнике углы при основании равны, а биссектриса, проведённая к основанию, является медианой и высотой.',
+        proof: 'Доказательство: проводим биссектрису BD к основанию AC. Треугольники ABD и CBD равны по первому признаку (AB=BC, BD — общая, ∠ABD=∠CBD), откуда ∠A=∠C, AD=DC и ∠ADB=∠CDB=90°.'
+      },
+      {
+        grade: 7, chapter: 'Глава II',
+        title: 'Третий признак равенства треугольников',
+        formula: 'AB = A₁B₁,  BC = B₁C₁,  AC = A₁C₁  ⇒  △ABC = △A₁B₁C₁',
+        desc: 'Если три стороны одного треугольника соответственно равны трём сторонам другого треугольника, то такие треугольники равны.',
+        proof: 'Доказательство: прикладываем △A₁B₁C₁ к △ABC так, чтобы вершины A₁, B₁ совпали с A, B, а C₁ лежала по другую сторону от AB. Проведя отрезок CC₁, получаем два равнобедренных треугольника ACC₁ и BCC₁, откуда ∠ACB = ∠AC₁B и срабатывает 1-й признак.'
+      },
+      {
+        grade: 7, chapter: 'Глава III',
+        title: 'Признаки параллельности двух прямых',
+        formula: 'Накрест лежащие равны ;  Соответственные равны ;  Сумма односторонних = 180°',
+        desc: 'Если при пересечении двух прямых секущей накрест лежащие углы равны (или соответственные равны, или сумма односторонних 180°), то прямые параллельны.',
+        proof: 'Доказательство (от противного): из середины O отрезка AB опускаем перпендикуляр OH на одну прямую и продолжаем до пересечения с другой в точке H₁. △OHA = △OH₁B по 2-му признаку ⇒ обе прямые перпендикулярны HH₁, значит не пересекаются.'
+      },
+      {
+        grade: 7, chapter: 'Глава III',
+        title: 'Аксиома параллельных прямых и свойства углов',
+        formula: 'a ∥ b  ⇒  ∠1 = ∠2 (накр. леж.) ;  ∠1 + ∠3 = 180° (одностор.)',
+        desc: 'Через точку, не лежащую на данной прямой, проходит только одна прямая, параллельная данной. Отсюда следуют обратные теоремы о равенстве углов при параллельных прямых.',
+        proof: 'Доказательство: если бы накрест лежащие углы не были равны, мы отложили бы угол, равный данному, и получили бы вторую параллельную прямую через ту же точку, что противоречит аксиоме.'
+      },
+      {
+        grade: 7, chapter: 'Глава IV',
+        title: 'Теорема о сумме углов треугольника и внешний угол',
+        formula: '∠A + ∠B + ∠C = 180° ;  ∠внешн = ∠A + ∠B',
+        desc: 'Сумма углов треугольника равна 180°. Внешний угол треугольника равен сумме двух внутренних углов, не смежных с ним.',
+        proof: 'Доказательство: через вершину B проводим прямую a ∥ AC. Образовавшиеся накрест лежащие углы равны ∠A и ∠C, а вместе с ∠B они составляют развёрнутый угол 180°.'
+      },
+      {
+        grade: 7, chapter: 'Глава IV',
+        title: 'Соотношения между сторонами и углами; неравенство треугольника',
+        formula: 'Против большего угла — большая сторона ;  a < b + c',
+        desc: 'Каждая сторона треугольника меньше суммы двух других сторон. В треугольнике против большей стороны лежит больший угол.',
+        proof: 'Доказательство (неравенства): на продолжении стороны AB откладываем BD = BC. В равнобедренном △BCD угол ∠BCD < ∠ACD, значит в △ACD сторона AD > AC, то есть AB + BC > AC.'
+      },
+      {
+        grade: 7, chapter: 'Глава IV',
+        title: 'Свойства и признаки равенства прямоугольных треугольников',
+        formula: 'Катет против 30° = ½ гипотенузы ;  Признаки: по гипотенузе и катету и др.',
+        desc: 'Сумма острых углов прямоугольного треугольника равна 90°. Катет, лежащий против угла в 30°, равен половине гипотенузы.',
+        proof: 'Доказательство (катет против 30°): прикладываем к △ABC (∠C=90°, ∠A=30°) равный ему △DBC по катету AC. Получаем △ABD со всеми углами по 60° (равносторонний), значит BC = ½ BD = ½ AB.'
+      }
+    ]
+  },
+  {
+    id: 'quads_area8',
+    name: 'Четырёхугольники и площади',
+    desc: 'Главы V–VI (8 класс): параллелограмм, трапеция, ромб, площади многоугольников, теорема Пифагора',
+    topics: [
+      {
+        grade: 8, chapter: 'Глава V',
+        title: 'Параллелограмм: свойства и признаки',
+        formula: 'AB = CD, BC = AD ;  ∠A = ∠C, ∠B = ∠D ;  AO = OC, BO = OD',
+        desc: 'В параллелограмме противоположные стороны и углы равны, а диагонали точкой пересечения делятся пополам.',
+        proof: 'Доказательство: диагональ AC делит параллелограмм на △ABC и △CDA, которые равны по стороне AC и двум накрест лежащим углам при параллельных сторонах.'
+      },
+      {
+        grade: 8, chapter: 'Глава V',
+        title: 'Прямоугольник, ромб и квадрат',
+        formula: 'Прямоугольник: d₁ = d₂ ;  Ромб: d₁ ⊥ d₂ и диагонали — биссектрисы',
+        desc: 'Особое свойство прямоугольника — равенство диагоналей. Особое свойство ромба — диагонали взаимно перпендикулярны и делят углы пополам.',
+        proof: 'Доказательство (ромб): △ABC равнобедренный (AB=BC), медиана BO к основанию AC является также высотой (BO ⊥ AC) и биссектрисой (∠ABO = ∠CBO).'
+      },
+      {
+        grade: 8, chapter: 'Глава V',
+        title: 'Трапеция и теорема Фалеса',
+        formula: 'Средняя линия трапеции: m = (a + b) / 2  и  m ∥ a ∥ b',
+        desc: 'Если параллельные прямые отсекают на одной стороне угла равные отрезки, то они отсекают равные отрезки и на другой его стороне (теорема Фалеса).',
+        proof: 'Доказательство (теорема Фалеса): через точки деления проводим прямые, параллельные первой стороне угла; получаем равные параллелограммы и равные треугольники по 2-му признаку.'
+      },
+      {
+        grade: 8, chapter: 'Глава VI',
+        title: 'Площадь параллелограмма и треугольника',
+        formula: 'S_пар = a · hₐ ;  S_треуг = ½ · a · hₐ ;  S_прям.тр = ½ · a · b',
+        desc: 'Площадь параллелограмма равна произведению основания на высоту. Площадь треугольника равна половине произведения основания на высоту.',
+        proof: 'Доказательство: достраиваем треугольник ABC до параллелограмма ABDC. Диагональ BC делит его на два равных треугольника, поэтому S(△ABC) = ½ S(ABDC) = ½ a·h.'
+      },
+      {
+        grade: 8, chapter: 'Глава VI',
+        title: 'Площадь трапеции',
+        formula: 'S_трап = ((a + b) / 2) · h = m · h',
+        desc: 'Площадь трапеции равна произведению полусуммы её оснований на высоту (или произведению средней линии на высоту).',
+        proof: 'Доказательство: диагональ BD разбивает трапецию ABCD на два треугольника ABD и BCD с одинаковой высотой h и основаниями a и b: S = ½ ah + ½ bh = ½(a + b)h.'
+      },
+      {
+        grade: 8, chapter: 'Глава VI',
+        title: 'Теорема Пифагора и обратная ей',
+        formula: 'c² = a² + b²  (в прямоугольном треугольнике)',
+        desc: 'В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов. Если c² = a² + b², то треугольник прямоугольный.',
+        proof: 'Доказательство: достраиваем треугольник до квадрата со стороной (a + b), внутри которого 4 равных треугольника и квадрат со стороной c. (a + b)² = 4·(½ab) + c² ⇒ a² + 2ab + b² = 2ab + c² ⇒ c² = a² + b².'
+      },
+      {
+        grade: 8, chapter: 'Глава VI',
+        title: 'Формула Герона для площади треугольника',
+        formula: 'S = √(p(p − a)(p − b)(p − c)),  где p = (a + b + c) / 2',
+        desc: 'Позволяет вычислить площадь произвольного треугольника только по трём его сторонам, не находя высоту.',
+        proof: 'Доказательство: выражаем квадрат высоты h² = b² − x² и h² = c² − (a − x)², находим отрезок x = (a² + b² − c²)/(2a), подставляем в S = ½ ah и раскладываем разности квадратов.'
+      }
+    ]
+  },
+  {
+    id: 'similarity_circle8',
+    name: 'Подобие и окружность',
+    desc: 'Главы VII–VIII (8 класс): признаки подобия, синус/косинус/тангенс, касательная, вписанные углы',
+    topics: [
+      {
+        grade: 8, chapter: 'Глава VII',
+        title: 'Три признака подобия треугольников и отношение площадей',
+        formula: '1) По 2 углам ; 2) По 2 сторонам и углу ; 3) По 3 сторонам ;  S₁/S₂ = k²',
+        desc: 'Отношение площадей двух подобных треугольников равно квадрату коэффициента подобия k.',
+        proof: 'Доказательство (отношение площадей): стороны и высоты относятся как k (a₁ = ka₂, h₁ = kh₂), следовательно S₁ / S₂ = (½ ka₂ · kh₂) / (½ a₂ · h₂) = k².'
+      },
+      {
+        grade: 8, chapter: 'Глава VII',
+        title: 'Средняя линия треугольника и точка пересечения медиан',
+        formula: 'MN = ½ AC, MN ∥ AC ;  Медианы делятся 2 : 1 от вершины',
+        desc: 'Средняя линия параллельна третьей стороне и равна её половине. Все три медианы пересекаются в одной точке и делятся ею в отношении 2:1.',
+        proof: 'Доказательство (медианы): средняя линия MN соединяет середины AB и BC, значит MN ∥ AC и MN = ½ AC. Тогда △MON ∼ △COA с коэффициентом k = ½, откуда CO : ON = AO : OM = 2 : 1.'
+      },
+      {
+        grade: 8, chapter: 'Глава VII',
+        title: 'Пропорциональные отрезки в прямоугольном треугольнике',
+        formula: 'h_c = √(a_c · b_c) ;  a = √(c · a_c) ;  b = √(c · b_c)',
+        desc: 'Высота, проведённая к гипотенузе, есть среднее пропорциональное между проекциями катетов на гипотенузу.',
+        proof: 'Доказательство: высота CD делит △ABC на два треугольника, подобных исходному и друг другу по двум углам (∠A = ∠BCD), откуда AD/CD = CD/BD ⇒ CD² = AD·BD.'
+      },
+      {
+        grade: 8, chapter: 'Глава VII',
+        title: 'Синус, косинус и тангенс острого угла',
+        formula: 'sin α = a/c ;  cos α = b/c ;  tg α = a/b ;  sin²α + cos²α = 1',
+        desc: 'Значения тригонометрических функций острого угла зависят только от величины угла и не зависят от размеров прямоугольного треугольника.',
+        proof: 'Доказательство тождества: sin²α + cos²α = (a/c)² + (b/c)² = (a² + b²)/c² = c²/c² = 1 (по теореме Пифагора).'
+      },
+      {
+        grade: 8, chapter: 'Глава VIII',
+        title: 'Свойство и признак касательной к окружности',
+        formula: 'Касательная ⊥ радиусу в точке касания ;  AB = AC (отрезки касательных)',
+        desc: 'Отрезки касательных к окружности, проведённые из одной точки, равны и составляют равные углы с прямой, проходящей через эту точку и центр.',
+        proof: 'Доказательство: прямоугольные треугольники ABO и ACO (∠B = ∠C = 90°) равны по гипотенузе AO и катету-радиусу BO = CO, откуда AB = AC и ∠BAO = ∠CAO.'
+      },
+      {
+        grade: 8, chapter: 'Глава VIII',
+        title: 'Теорема о вписанном угле и следствия',
+        formula: '∠впис = ½ ∪AC = ½ ∠центр ;  Угол, опирающийся на диаметр = 90°',
+        desc: 'Вписанный угол измеряется половиной дуги, на которую он опирается. Вписанные углы, опирающиеся на одну дугу, равны.',
+        proof: 'Доказательство: для случая, когда луч проходит через центр O, △AOB равнобедренный (OA=OB), внешний угол ∠BOC = ∠A + ∠B = 2∠A ⇒ ∠A = ½ ∠BOC.'
+      },
+      {
+        grade: 8, chapter: 'Глава VIII',
+        title: 'Теорема о пересекающихся хордах и секущих',
+        formula: 'AM · MB = CM · MD  (хорды) ;  AK² = AB · AC  (касательная и секущая)',
+        desc: 'Если две хорды окружности пересекаются, то произведение отрезков одной хорды равно произведению отрезков другой хорды.',
+        proof: 'Доказательство: в треугольниках AMC и DMB углы ∠A = ∠D (опираются на ∪BC) и ∠C = ∠B (опираются на ∪AD) ⇒ △AMC ∼ △DMB ⇒ AM/DM = CM/BM.'
+      },
+      {
+        grade: 8, chapter: 'Глава VIII',
+        title: 'Вписанная и описанная окружности (четырёхугольники)',
+        formula: 'Вписанная: a + c = b + d ;  Описанная: ∠A + ∠C = ∠B + ∠D = 180°',
+        desc: 'В четырёхугольник можно вписать окружность тогда и только тогда, когда суммы его противоположных сторон равны; описать — когда сумма противоположных углов 180°.',
+        proof: 'Доказательство (описанная): противоположные вписанные углы ∠A и ∠C опираются на две дуги, составляющие вместе всю окружность (360°), значит ∠A + ∠C = ½·360° = 180°.'
+      }
+    ]
+  },
+  {
+    id: 'vectors_trig9',
+    name: 'Векторы, синусы и косинусы',
+    desc: 'Главы IX–XII (9 класс): векторы, метод координат, теоремы синусов и косинусов, правильные многоугольники',
+    topics: [
+      {
+        grade: 9, chapter: 'Главы IX–X',
+        title: 'Векторы и метод координат на плоскости',
+        formula: 'AB = {x₂−x₁; y₂−y₁} ;  |a| = √(x² + y²) ;  (x − x₀)² + (y − y₀)² = R²',
+        desc: 'Уравнение окружности радиуса R с центром (x₀; y₀) и формула расстояния между точками через координаты вектора.',
+        proof: 'Доказательство уравнения окружности: точка M(x; y) лежит на окружности ⇔ расстояние OM = R ⇔ OM² = (x − x₀)² + (y − y₀)² = R².'
+      },
+      {
+        grade: 9, chapter: 'Глава XI',
+        title: 'Теорема о площади треугольника через синус угла',
+        formula: 'S = ½ · a · b · sin γ',
+        desc: 'Площадь треугольника равна половине произведения двух его сторон на синус угла между ними.',
+        proof: 'Доказательство: помещаем вершину C в начало координат, сторону a вдоль оси Ox. Тогда координата y вершины B равна b·sin γ (это и есть высота h), откуда S = ½ a·b·sin γ.'
+      },
+      {
+        grade: 9, chapter: 'Глава XI',
+        title: 'Теорема синусов (расширенная)',
+        formula: 'a / sin A = b / sin B = c / sin C = 2R',
+        desc: 'Стороны треугольника пропорциональны синусам противолежащих углов, а отношение стороны к синусу противолежащего угла равно диаметру описанной окружности.',
+        proof: 'Доказательство: приравнивая площади S = ½ bc sin A = ½ ac sin B, сокращаем ½ c и получаем a/sin A = b/sin B. Проведя диаметр BD из вершины B, из прямоугольного △BCD получаем a = 2R sin A.'
+      },
+      {
+        grade: 9, chapter: 'Глава XI',
+        title: 'Теорема косинусов',
+        formula: 'a² = b² + c² − 2bc · cos A',
+        desc: 'Квадрат стороны треугольника равен сумме квадратов двух других сторон минус удвоенное произведение этих сторон на косинус угла между ними.',
+        proof: 'Доказательство: в системе координат с началом в точке A имеем B(c; 0) и C(b cos A; b sin A). По формуле расстояния BC² = (b cos A − c)² + (b sin A − 0)² = b²(cos²A + sin²A) + c² − 2bc cos A = b² + c² − 2bc cos A.'
+      },
+      {
+        grade: 9, chapter: 'Глава XI',
+        title: 'Скалярное произведение векторов',
+        formula: 'a · b = |a| · |b| · cos α = x₁x₂ + y₁y₂ ;  a ⊥ b ⇔ x₁x₂ + y₁y₂ = 0',
+        desc: 'Ненулевые векторы перпендикулярны тогда и только тогда, когда их скалярное произведение равно нулю.',
+        proof: 'Доказательство: по теореме косинусов для векторов a, b и a − b имеем |a − b|² = |a|² + |b|² − 2|a||b|cos α; раскрывая через координаты, получаем |a||b|cos α = x₁x₂ + y₁y₂.'
+      },
+      {
+        grade: 9, chapter: 'Глава XII',
+        title: 'Правильные многоугольники, длина окружности и площадь круга',
+        formula: 'αₙ = ((n−2)/n)·180° ;  C = 2πR ;  S_круга = πR² ;  S_сект = (πR²/360°)·α',
+        desc: 'Формулы внутреннего угла правильного n-угольника, радиусов вписанной и описанной окружностей, длины дуги и площади кругового сектора.',
+        proof: 'Доказательство угла αₙ: сумма всех углов n-угольника равна 180°(n − 2), а так как все n углов равны, каждый из них равен 180°(n − 2)/n.'
+      }
+    ]
+  },
+  {
+    id: 'stereo10',
+    name: 'Стереометрия: прямые и плоскости',
+    desc: 'Главы I–III (10 класс): аксиомы стереометрии, параллельность, перпендикулярность, теорема о 3 перпендикулярах',
+    topics: [
+      {
+        grade: 10, chapter: 'Введение',
+        title: 'Аксиомы стереометрии и следствия из них',
+        formula: 'А1: 3 точки ∉ прямой ⇒ ∃! плоскость ;  А2: A,B ∈ α ⇒ AB ⊂ α ;  А3: α ∩ β = прямая',
+        desc: 'Через любые три точки, не лежащие на одной прямой, проходит плоскость, и притом только одна. Следствия: плоскость задаётся прямой и точкой вне её или двумя пересекающимися прямыми.',
+        proof: 'Доказательство следствия (прямая a и точка M ∉ a): берём на прямой a две точки B и C; по А1 через M, B, C проходит единственная плоскость α, а по А2 вся прямая BC лежит в α.'
+      },
+      {
+        grade: 10, chapter: 'Глава I',
+        title: 'Признак параллельности прямой и плоскости',
+        formula: 'a ⊄ α,  b ⊂ α,  a ∥ b  ⇒  a ∥ α',
+        desc: 'Если прямая, не лежащая в данной плоскости, параллельна какой-нибудь прямой, лежащей в этой плоскости, то она параллельна данной плоскости.',
+        proof: 'Доказательство (от противного): пусть a пересекает α в точке M. Проведём плоскость β через a и b; линия пересечения α и β — прямая b, значит M ∈ b, то есть a ∩ b, что противоречит a ∥ b.'
+      },
+      {
+        grade: 10, chapter: 'Глава I',
+        title: 'Признак параллельности двух плоскостей',
+        formula: 'a ∩ b = M (в α),  a₁ ∩ b₁ = M₁ (в β),  a ∥ a₁, b ∥ b₁  ⇒  α ∥ β',
+        desc: 'Если две пересекающиеся прямые одной плоскости соответственно параллельны двум прямым другой плоскости, то эти плоскости параллельны.',
+        proof: 'Доказательство: по признаку a ∥ β и b ∥ β. Если бы α и β пересекались по прямой c, то c была бы параллельна и a, и b, что невозможно, так как a и b пересекаются в M.'
+      },
+      {
+        grade: 10, chapter: 'Глава I',
+        title: 'Скрещивающиеся прямые (признак)',
+        formula: 'a ⊂ α,  b ∩ α = M,  M ∉ a  ⇒  a и b скрещиваются',
+        desc: 'Если одна из двух прямых лежит в некоторой плоскости, а другая прямая пересекает эту плоскость в точке, не лежащей на первой прямой, то эти прямые скрещивающиеся.',
+        proof: 'Доказательство: если бы через a и b проходила общая плоскость β, она совпала бы с α (так как a ⊂ α и M ∈ α), и тогда вся прямая b лежала бы в α, что противоречит условию.'
+      },
+      {
+        grade: 10, chapter: 'Глава II',
+        title: 'Признак перпендикулярности прямой и плоскости',
+        formula: 'a ⊥ p,  a ⊥ q  (p ∩ q = O,  p, q ⊂ α)  ⇒  a ⊥ α',
+        desc: 'Если прямая перпендикулярна к двум пересекающимся прямым, лежащим в плоскости, то она перпендикулярна к этой плоскости (любой прямой в ней).',
+        proof: 'Доказательство: на прямой a откладываем равные отрезки OA = OA₁ по разные стороны от α; произвольная прямая m в α пересекает p, q, m в точках P, Q, M; из равенства △APQ = △A₁PQ получаем AM = A₁M, значит m ⊥ AA₁.'
+      },
+      {
+        grade: 10, chapter: 'Глава II',
+        title: 'Теорема о трёх перпендикулярах (ТТП)',
+        formula: 'AH ⊥ α,  AM — наклонная, HM — проекция, a ⊂ α:  a ⊥ HM ⇔ a ⊥ AM',
+        desc: 'Прямая, проведённая в плоскости через основание наклонной перпендикулярно к её проекции на эту плоскость, перпендикулярна и к самой наклонной (и обратно).',
+        proof: 'Доказательство: прямая a перпендикулярна двум пересекающимся прямым AH (так как AH ⊥ α) и HM (по условию), следовательно a перпендикулярна плоскости AHM, а значит и лежащей в ней наклонной AM.'
+      },
+      {
+        grade: 10, chapter: 'Глава II',
+        title: 'Признак перпендикулярности двух плоскостей',
+        formula: 'a ⊂ β,  a ⊥ α  ⇒  β ⊥ α',
+        desc: 'Если одна из двух плоскостей проходит через прямую, перпендикулярную к другой плоскости, то такие плоскости перпендикулярны.',
+        proof: 'Доказательство: проводим в плоскости α через точку пересечения прямую b ⊥ c (где c = α ∩ β). Тогда линейный угол двугранного угла между α и β образован прямыми a и b и равен 90°.'
+      },
+      {
+        grade: 10, chapter: 'Глава III',
+        title: 'Теорема Эйлера для выпуклых многогранников',
+        formula: 'В − Р + Г = 2  (Вершины − Рёбра + Грани = 2)',
+        desc: 'Для любого выпуклого многогранника (призмы, пирамиды, правильных многогранников) сумма числа вершин и граней на 2 больше числа рёбер.',
+        proof: 'Проверка на кубе: В = 8, Р = 12, Г = 6 ⇒ 8 − 12 + 6 = 2. Для треугольной пирамиды: 4 − 6 + 4 = 2.'
+      }
+    ]
+  },
+  {
+    id: 'bodies_vol11',
+    name: 'Тела вращения и объёмы',
+    desc: 'Главы IV–VII (11 класс): метод координат в пространстве, цилиндр, конус, шар, объёмы всех тел',
+    topics: [
+      {
+        grade: 11, chapter: 'Глава V',
+        title: 'Уравнение плоскости и угол между прямыми/плоскостями в пространстве',
+        formula: 'Ax + By + Cz + D = 0  (вектор нормали n = {A; B; C})',
+        desc: 'Косинус угла между прямой и плоскостью равен модулю синуса угла между направляющим вектором прямой и вектором нормали n плоскости.',
+        proof: 'Формула: sin φ = |a · n| / (|a| · |n|), где a — направляющий вектор прямой, n — вектор нормали к плоскости.'
+      },
+      {
+        grade: 11, chapter: 'Глава VI',
+        title: 'Цилиндр: площадь боковой и полной поверхности',
+        formula: 'S_бок = 2πRh ;  S_полн = 2πR(h + R)',
+        desc: 'Боковая поверхность цилиндра разворачивается в прямоугольник со сторонами 2πR (длина окружности основания) и h (высота).',
+        proof: 'Вывод: площадь развёртки боковой поверхности равна произведению её сторон 2πR · h; прибавляя площади двух кругов-оснований (2·πR²), получаем 2πR(h + R).'
+      },
+      {
+        grade: 11, chapter: 'Глава VI',
+        title: 'Конус и усечённый конус: площади поверхностей',
+        formula: 'S_бок = πRl ;  S_полн = πR(l + R) ;  S_бок.усеч = π(R + r)l',
+        desc: 'Развёрткой боковой поверхности конуса является круговой сектор радиуса l (образующая) с длиной дуги 2πR.',
+        proof: 'Вывод: площадь сектора S = ½ · L_дуги · l = ½ · (2πR) · l = πRl.'
+      },
+      {
+        grade: 11, chapter: 'Глава VI',
+        title: 'Сфера и шар: уравнение и площадь сферы',
+        formula: '(x − x₀)² + (y − y₀)² + (z − z₀)² = R² ;  S_сферы = 4πR²',
+        desc: 'Площадь сферы в 4 раза больше площади её большого круга. Касательная плоскость к сфере перпендикулярна радиусу, проведённому в точку касания.',
+        proof: 'Вывод (через объём шара): рассматривая сферу как предел тонкого шарового слоя толщиной ΔR, имеем S = dV/dR = (4/3 πR³)′ = 4πR².'
+      },
+      {
+        grade: 11, chapter: 'Глава VII',
+        title: 'Объём прямоугольного параллелепипеда, призмы и цилиндра',
+        formula: 'V_пар = a · b · c ;  V_призмы = S_осн · h ;  V_цил = πR² · h',
+        desc: 'Объём любой прямой или наклонной призмы, а также цилиндра равен произведению площади основания на высоту.',
+        proof: 'Доказательство (призма): треугольная призма достраивается до параллелепипеда с удвоенной площадью основания и той же высотой h, а произвольная призма разбивается на треугольные.'
+      },
+      {
+        grade: 11, chapter: 'Глава VII',
+        title: 'Объём пирамиды и конуса',
+        formula: 'V_пир = ⅓ · S_осн · h ;  V_кон = ⅓ · πR² · h',
+        desc: 'Объём пирамиды и конуса равен одной трети произведения площади основания на высоту.',
+        proof: 'Доказательство (через интеграл): площадь сечения на расстоянии x от вершины S(x) = S_осн · (x/h)²; интегрируя от 0 до h, получаем V = ∫[0..h] S_осн(x²/h²) dx = ⅓ S_осн · h.'
+      },
+      {
+        grade: 11, chapter: 'Глава VII',
+        title: 'Объём усечённой пирамиды и усечённого конуса',
+        formula: 'V = ⅓ · h · (S₁ + √(S₁·S₂) + S₂) ;  V_усеч.кон = ⅓ · πh(R² + Rr + r²)',
+        desc: 'Выводится как разность объёмов исходного большого конуса (пирамиды) и отсечённого подобного ему малого конуса (пирамиды).',
+        proof: 'Вывод: V = ⅓ H S₂ − ⅓ (H − h) S₁; используя подобие √(S₁/S₂) = (H − h)/H, выражаем H и получаем ⅓ h(S₁ + √(S₁S₂) + S₂).'
+      },
+      {
+        grade: 11, chapter: 'Глава VII',
+        title: 'Объём шара и его частей (сегмент, сектор)',
+        formula: 'V_шара = (4/3) · πR³ ;  V_сегм = πh²(R − h/3) ;  V_сект = (2/3) · πR²h',
+        desc: 'Объём шара радиуса R равен четырём третьим произведения числа π на куб радиуса.',
+        proof: 'Доказательство (метод интегралов): вращая полуокружность y = √(R² − x²) вокруг оси Ox на [−R; R], получаем V = π ∫[−R..R] (R² − x²) dx = π(R²x − x³/3)|[−R..R] = (4/3)πR³.'
+      }
+    ]
+  }
+];
+
+let currentSectionId = geometryData[0].id;
+let currentGrade = 'all';
+let searchQuery = '';
+
+const sectionsGrid = document.getElementById('sectionsGrid');
+const gradeFilters = document.getElementById('gradeFilters');
+const searchInput = document.getElementById('searchInput');
+const bannerTitle = document.getElementById('bannerTitle');
+const bannerDesc = document.getElementById('bannerDesc');
+const counterPill = document.getElementById('counterPill');
+const timeline = document.getElementById('timeline');
+
+function renderSections() {
+  sectionsGrid.innerHTML = geometryData.map(sec => `
+    <button class="sec-btn ${sec.id === currentSectionId ? 'active' : ''}" data-id="${sec.id}">
+      ${sec.name}
+    </button>
+  `).join('');
+
+  sectionsGrid.querySelectorAll('.sec-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSectionId = btn.dataset.id;
+      renderSections();
+      renderTimeline();
+    });
+  });
+}
+
+function renderTimeline() {
+  const section = geometryData.find(s => s.id === currentSectionId);
+  bannerTitle.textContent = section.name;
+  bannerDesc.textContent = section.desc;
+
+  const filtered = section.topics.filter(t => {
+    const matchGrade = currentGrade === 'all' || String(t.grade) === currentGrade;
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q ||
+      t.title.toLowerCase().includes(q) ||
+      t.formula.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q) ||
+      t.proof.toLowerCase().includes(q);
+    return matchGrade && matchSearch;
+  });
+
+  counterPill.textContent = `Тем и теорем: ${filtered.length}`;
+
+  if (filtered.length === 0) {
+    timeline.innerHTML = `<div class="empty-state">По выбранному классу или поисковому запросу теорем не найдено. Попробуйте выбрать «Все классы».</div>`;
+    return;
+  }
+
+  timeline.innerHTML = filtered.map(t => `
+    <div class="card-row">
+      <div class="node-dot"></div>
+      <div class="topic-card" onclick="this.classList.toggle('open')">
+        <div class="card-top">
+          <div class="badges-wrap">
+            <span class="grade-badge">${t.grade} класс</span>
+            <span class="chapter-tag">${t.chapter}</span>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="topic-title">${t.title}</div>
+        <div class="formula-preview">${t.formula}</div>
+        <div class="topic-details">
+          <div>${t.desc}</div>
+          <div class="proof-box"><strong>${t.proof.split(':')[0]}:</strong>${t.proof.slice(t.proof.indexOf(':') + 1)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  attachTilt();
+}
+
+function attachTilt() {
+  document.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(800px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
+
+gradeFilters.querySelectorAll('.grade-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    gradeFilters.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGrade = btn.dataset.grade;
+    renderTimeline();
+  });
+});
+
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  renderTimeline();
+});
+
+const spotlight = document.getElementById('spotlight');
+window.addEventListener('mousemove', e => {
+  spotlight.style.left = e.clientX + 'px';
+  spotlight.style.top = e.clientY + 'px';
+});
+
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+  scrollProgress.style.width = pct + '%';
+});
+
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 40; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2.2 + 0.8,
+    dx: (Math.random() - 0.5) * 0.38,
+    dy: (Math.random() - 0.5) * 0.38,
+    isRed: i % 5 === 0
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.dx;
+    p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.isRed ? 'rgba(201, 59, 43, 0.42)' : 'rgba(95, 184, 235, 0.38)';
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+renderSections();
+renderTimeline();
+</script>
+</body>
+</html>
